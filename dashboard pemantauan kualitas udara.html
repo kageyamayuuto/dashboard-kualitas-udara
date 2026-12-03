@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard Pemantauan Kualitas Udara</title>
+<style>
+:root{--navy:#082b55;--blue:#1268b3;--cyan:#19a7ce;--bg:#f3f8fd;--ink:#172b43;--muted:#63758a;--line:#e1eaf3;--green:#15966a;--yellow:#e5a000;--orange:#e87525;--red:#d64545;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(115deg,#082b55,#1268b3 68%,#19a7ce);color:#fff;padding:22px max(22px,calc((100% - 1440px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.brand{display:flex;gap:13px;align-items:center}.logo{width:46px;height:46px;border:1px solid #ffffff70;border-radius:14px;display:grid;place-items:center;font-size:25px;background:#ffffff18}.brand h1{font-size:20px;margin:0;letter-spacing:.2px}.brand p{margin:2px 0 0;color:#d7edff;font-size:12px}.header-right{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{border:1px solid #ffffff55;background:#ffffff18;border-radius:999px;padding:7px 12px;font-size:12px}.container{max-width:1440px;margin:0 auto;padding:24px}
+.topline{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.2px;color:var(--blue);text-transform:uppercase}.topline h2{margin:3px 0 0;font-size:25px;color:var(--navy)}.sub{color:var(--muted);font-size:13px;margin:4px 0 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}button,select,input{font:inherit}button{border:0;border-radius:10px;padding:10px 14px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}button.secondary{background:#e6f1fb;color:var(--navy);border:1px solid #d3e4f3}button:hover{filter:brightness(.96)}
+.notice{padding:11px 14px;border:1px solid #f3d58a;background:#fff9e8;border-radius:12px;color:#76510b;font-size:12px;margin-bottom:18px}
+.grid{display:grid;gap:16px}.metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 5px 18px #183b5b08;min-width:0}.metric-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;font-weight:650}.metric-icon{width:34px;height:34px;border-radius:10px;background:#eaf5ff;display:grid;place-items:center;font-size:18px}.metric-value{font-size:30px;font-weight:800;letter-spacing:-1px;margin:9px 0 0;color:var(--navy)}.unit{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0}.metric-foot{font-size:11px;color:var(--muted);margin-top:2px}
+.status{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:800;background:#e7f7ef;color:#13764f}.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.main-grid{grid-template-columns:minmax(0,1.55fr) minmax(300px,.85fr);align-items:stretch}.card-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.card-title h3{margin:0;color:var(--navy);font-size:15px}.card-title small{color:var(--muted);font-size:11px}.chart-wrap{height:260px;position:relative}canvas{width:100%;height:100%;display:block}
+.select{border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:white;color:var(--ink);font-size:12px}
+.aqi-panel{display:flex;gap:16px;align-items:center}.aqi-ring{width:116px;height:116px;flex:0 0 116px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) 0 24%,#e8f1f7 24% 100%);position:relative}.aqi-ring:before{content:"";position:absolute;inset:9px;background:white;border-radius:50%}.aqi-center{position:relative;text-align:center}.aqi-center strong{font-size:31px;color:var(--navy);display:block;line-height:1}.aqi-center span{font-size:10px;color:var(--muted)}.aqi-copy h3{margin:0 0 4px;font-size:17px;color:var(--green)}.aqi-copy p{margin:0;color:var(--muted);font-size:12px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:13px}.legend span{font-size:10px;color:var(--muted);display:flex;gap:5px;align-items:center}.swatch{width:8px;height:8px;border-radius:3px}
+.lower-grid{grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);margin-top:16px}.map{height:250px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#e4f3eb,#d9ecf8);position:relative;border:1px solid #d4e7e9}.map svg{width:100%;height:100%}.map-label{position:absolute;left:12px;top:12px;background:#ffffffdf;padding:7px 10px;border-radius:9px;font-size:11px;font-weight:700;color:var(--navy)}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}th{text-align:left;color:var(--muted);font-weight:700;padding:10px 8px;border-bottom:1px solid var(--line)}td{padding:11px 8px;border-bottom:1px solid #edf2f7}tr:last-child td{border-bottom:0}.tag{padding:4px 8px;border-radius:999px;font-size:10px;font-weight:800}.good{background:#e6f7ef;color:#13764f}.moderate{background:#fff5d9;color:#956700}.poor{background:#ffebe7;color:#b33a2d}
+.device-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #edf2f7;font-size:12px}.device-row:last-child{border:0}.device-name{display:flex;align-items:center;gap:9px}.device-icon{width:30px;height:30px;border-radius:9px;background:#eef6fd;display:grid;place-items:center}
+footer{max-width:1440px;margin:0 auto;padding:0 24px 24px;color:#7b8da0;font-size:11px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:900px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.main-grid,.lower-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.container{padding:16px}.metrics{gap:10px}.card{padding:14px}.metric-value{font-size:25px}.aqi-panel{align-items:flex-start}.aqi-ring{width:95px;height:95px;flex-basis:95px}.topline h2{font-size:21px}header{padding:17px}.brand h1{font-size:17px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTARfw4TzDh7l7Ma5vx8n4LyYyB2-k06ai2mSvPgjA8k8Jl2y_gJJegEV4&s=10" width="46" height="46" alt="" srcset=""></div><div><h1>Sistem Drone berbasis IoT untuk Pemantauan Kualitas Udara</h1><p>ITEBA</p></div></div>
+  <div class="header-right"><span class="pill">Batam, Kepulauan Riau</span>
+</header>
+<main class="container">
+  <div class="topline">
+    <div><h2>Dashboard Ringkasan Kualitas Udara</h2><p class="sub">Pantau PM2.5, PM10, posisi drone, dan riwayat pengukuran.</p></div>
+    <div class="actions"><button id="exportBtn">⇩ Ekspor CSV</button></div>
+  </div>
+
+  <section class="grid metrics">
+    <article class="card"><div class="metric-head"><span>PM2.5</span></div><div class="metric-value" id="pm25">18.4 <span class="unit">µg/m³</span></div><div class="metric-foot">Partikel halus · pembacaan terbaru</div></article>
+    <article class="card"><div class="metric-head"><span>PM10</span></div><div class="metric-value" id="pm10">32.7 <span class="unit">µg/m³</span></div><div class="metric-foot">Partikel inhalabel · pembacaan terbaru</div></article>
+    <article class="card"><div class="metric-head"><span>Indeks kualitas</span></div><div class="metric-value" id="aqiValue">—</div><div class="metric-foot">Kualitas udara berdasarkan PM2.5</div></article>
+    <article class="card"><div class="metric-head"><span>Lokasi drone</span></div><div class="metric-value" style="font-size:19px;margin-top:16px" id="location">Kampus ITEBA</div><div class="metric-foot" id="coords">1.1079123° N, 103.9756467° E</div></article>
+  </section>
+  <section class="grid main-grid">
+    <article class="card">
+      <div class="card-title"><div><h3>Histori konsentrasi partikulat</h3><small>Riwayat pembacaan - 1 jam terakhir</small></div><select class="select" id="chartMode"><option value="both">PM2.5 & PM10</option><option value="pm25">PM2.5 saja</option><option value="pm10">PM10 saja</option></select></div>
+      <div class="chart-wrap"><canvas id="trendChart" aria-label="Grafik tren PM2.5 dan PM10"></canvas></div>
+      <div class="legend"><span><i class="swatch" style="background:#1268b3"></i>PM2.5 (µg/m³)</span><span><i class="swatch" style="background:#19a7ce"></i>PM10 (µg/m³)</span></div>
+    </article>
+    <article class="card">
+      <div class="card-title"><h3>Status kualitas udara</h3></div>
+      <div class="aqi-panel"><div class="aqi-ring" id="aqiRing"><div class="aqi-center"><strong id="aqiBig">—</strong><span>PM2.5</span></div></div><div class="aqi-copy"><h3 id="aqiLabel">—</h3><p id="aqiDescription">Kualitas udara akan tampil berdasarkan nilai PM2.5</p></div></div>
+      <div class="legend"><span><i class="swatch" style="background:#15966a"></i>Baik</span><span><i class="swatch" style="background:#e5a000"></i>Sedang</span><span><i class="swatch" style="background:#e87525"></i>Tidak sehat bagi kelompok sensitif</span></div>
+      <div style="margin-top:20px;border-top:1px solid var(--line);padding-top:12px"><div class="card-title"><h3>Status perangkat</h3></div>
+        <div class="device-row"><div class="device-name"><span class="device-icon">🚁</span>Drone / Flight Controller</div><strong>Belum siap</strong></div>
+        <div class="device-row"><div class="device-name"><span class="device-icon">📡</span>GPS NEO-M8N</div><strong>Belum terhubung</strong></div>
+        <div class="device-row"><div class="device-name"><span class="device-icon">📶</span>GSM / 4G</div><strong>Belum terhubung</strong></div>
+        <div class="device-row"><div class="device-name"><span class="device-icon">🔋</span>Baterai Li-Po</div><strong>Belum terisi</strong></div>
+      </div>
+    </article>
+  </section>
+  <section class="grid lower-grid">
+    <article class="card"><div class="card-title"><div><h3>Peta titik pemantauan</h3><small>Ilustrasi lokasi</small></div><span class="status">Batam</span></div>
+      <div class="map">
+        <svg viewBox="0 0 700 250" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustrasi peta Batam dengan titik pemantauan">
+          <path d="M0 0H700V250H0Z" fill="#dff0f5"/><path d="M-30 85Q80 25 155 75T310 55T470 75T740 38V0H-30Z" fill="#d3e9d9"/><path d="M-20 170Q60 120 140 157T300 143T455 165T720 130V250H-20Z" fill="#c8e3d1"/>
+          <path d="M40 30L145 60 205 48 265 88 350 76 415 110 500 85 610 112" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><path d="M40 30L145 60 205 48 265 88 350 76 415 110 500 85 610 112" fill="none" stroke="#a8c8d4" stroke-width="3" stroke-linecap="round"/>
+          <path d="M75 215L160 174 235 192 310 155 400 182 485 145 620 165" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+          <path d="M75 215L160 174 235 192 310 155 400 182 485 145 620 165" fill="none" stroke="#a8c8d4" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M150 55Q260 10 360 90T560 120" fill="none" stroke="#1268b3" stroke-width="3" stroke-dasharray="7 7"/>
+          <g transform="translate(150 55)"><circle r="13" fill="#1268b3" opacity=".18"/><circle r="6" fill="#1268b3"/><text x="16" y="4" font-size="11" fill="#173d5b" font-weight="700">Titik A</text></g>
+          <g transform="translate(360 90)"><circle r="13" fill="#19a7ce" opacity=".2"/><circle r="6" fill="#19a7ce"/><text x="16" y="4" font-size="11" fill="#173d5b" font-weight="700">Titik B</text></g>
+          <g transform="translate(560 120)"><circle r="13" fill="#15966a" opacity=".2"/><circle r="6" fill="#15966a"/><text x="16" y="4" font-size="11" fill="#173d5b" font-weight="700">Drone</text></g>
+          <text x="22" y="235" font-size="10" fill="#53758a">Skema visual area pemantauan</text>
+        </svg>
+      </div>
+    </article>
+    <article class="card"><div class="card-title"><div><h3>Riwayat pengukuran</h3><small>Catatan data simulasi</small></div><select class="select" id="filter"><option value="all">Semua data</option><option value="good">Baik</option><option value="moderate">Sedang</option></select></div>
+      <div class="table-wrap"><table><thead><tr><th>Waktu</th><th>PM2.5</th><th>PM10</th><th>Status</th></tr></thead><tbody id="historyRows"></tbody></table></div>
+    </article>
+  </section>
+</main>
+<footer><span>Prototipe dashboard proyek UTS Pengantar Rekayasa dan Desain</span></footer>
+<script>
+const samples=[
+ {t:"09:00",a:12.2,b:24.1},{t:"09:05",a:13.8,b:26.4},{t:"09:10",a:15.1,b:29.2},{t:"09:15",a:14.4,b:27.8},
+ {t:"09:20",a:17.2,b:31.5},{t:"09:25",a:19.1,b:34.0},{t:"09:30",a:18.4,b:32.7},{t:"09:35",a:16.8,b:30.1},
+ {t:"09:40",a:17.5,b:31.8},{t:"09:45",a:20.2,b:36.3},{t:"09:50",a:18.9,b:33.6},{t:"09:55",a:18.4,b:32.7}
+];
+const $=id=>document.getElementById(id);
+function category(v){if(v<=15)return ["Baik","Kualitas udara relatif baik.", "#15966a","good"];if(v<=35)return ["Sedang","Sebagian orang yang sangat sensitif mungkin perlu membatasi aktivitas luar ruang.", "#e5a000","moderate"];if(v<=55)return ["Tidak sehat bagi kelompok sensitif","Kelompok sensitif perlu mengurangi aktivitas luar ruang.", "#e87525","poor"];return ["Tidak sehat","Pertimbangkan mengurangi aktivitas luar ruang.", "#d64545","poor"]}
+function updateSummary(){let d=samples[samples.length-1],c=category(d.a);$("pm25").innerHTML=d.a.toFixed(1)+' <span class="unit">µg/m³</span>';$("pm10").innerHTML=d.b.toFixed(1)+' <span class="unit">µg/m³</span>';$("aqiValue").textContent=c[0];$("aqiLabel").textContent=c[0];$("aqiLabel").style.color=c[2];$("aqiDescription").textContent=c[1];$("aqiBig").textContent=d.a.toFixed(0);$("aqiRing").style.background=`conic-gradient(${c[2]} 0 28%,#e8f1f7 28% 100%)`}
+function drawChart(){const canvas=$("trendChart"),rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;canvas.width=rect.width*dpr;canvas.height=rect.height*dpr;const ctx=canvas.getContext("2d");ctx.scale(dpr,dpr);const w=rect.width,h=rect.height,p={l:38,r:12,t:12,b:28},cw=w-p.l-p.r,ch=h-p.t-p.b;ctx.clearRect(0,0,w,h);let max=50;ctx.font="10px system-ui";ctx.fillStyle="#8293a5";ctx.strokeStyle="#e9eff5";ctx.lineWidth=1;for(let v=0;v<=max;v+=10){let y=p.t+ch-(v/max)*ch;ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(w-p.r,y);ctx.stroke();ctx.fillText(v,p.l-24,y+3)}let mode=$("chartMode").value;function line(key,color){ctx.beginPath();samples.forEach((s,i)=>{let x=p.l+i*cw/(samples.length-1),y=p.t+ch-(s[key]/max)*ch;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.stroke();samples.forEach((s,i)=>{let x=p.l+i*cw/(samples.length-1),y=p.t+ch-(s[key]/max)*ch;ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()})}if(mode!=="pm10")line("a","#1268b3");if(mode!=="pm25")line("b","#19a7ce");samples.forEach((s,i)=>{if(i%2===0||i===samples.length-1){let x=p.l+i*cw/(samples.length-1);ctx.fillStyle="#8293a5";ctx.fillText(s.t,x-13,h-7)}})}
+function renderHistory(){let filter=$("filter").value;let rows=[...samples].reverse().filter(s=>filter==="all"||category(s.a)[3]===filter);$("historyRows").innerHTML=rows.slice(0,7).map(s=>{let c=category(s.a);return `<tr><td>${s.t}</td><td>${s.a.toFixed(1)}</td><td>${s.b.toFixed(1)}</td><td><span class="tag ${c[3]}">${c[0]}</span></td></tr>`}).join("")}
+function tick(){let now=new Date();$("clock").textContent=now.toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})}
+function csv(){let rows=[["Waktu","PM2.5 (ug/m3)","PM10 (ug/m3)"],...samples.map(s=>[s.t,s.a,s.b])];let blob=new Blob([rows.map(r=>r.join(",")).join("\n")],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="airwatch-batam-data-simulasi.csv";a.click();URL.revokeObjectURL(url)}
+$("chartMode").addEventListener("change",drawChart);$("filter").addEventListener("change",renderHistory);$("refreshBtn").addEventListener("click",()=>{tick();updateSummary();drawChart();renderHistory()});$("exportBtn").addEventListener("click",csv);window.addEventListener("resize",drawChart);tick();updateSummary();drawChart();renderHistory();setInterval(tick,30000);
+</script>
+</body>
+</html>
